@@ -1,0 +1,29 @@
+name: OS project - build and test
+
+on:
+  push:
+    paths:
+      - 'os-process-simulator/**'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: os-process-simulator
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler version
+        run: gcc --version | head -1
+      - name: Build
+        run: make
+      - name: Unit tests and the six tests from the brief
+        run: make test
+      - name: Show the transcripts of tests T1 to T6
+        run: |
+          for f in tests/scenarios/T*.out; do
+            echo "=================== $f"
+            cat "$f"
+          done
