@@ -1,0 +1,11 @@
+{
+  "name": "School projects (Java 21, Maven, C, Python)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installMaven": "true" },
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y build-essential",
+  "forwardPorts": [9080],
+  "portsAttributes": { "9080": { "label": "Campus app" } }
+}
