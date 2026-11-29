@@ -1,0 +1,11 @@
+target/
+*.log
+*.class
+.DS_Store
+.idea/
+.vscode/
+.libertyls/
+# private files: passwords and the local database
+server.env
+.campus-secrets.env
+data/

@@ -1,0 +1,43 @@
+Process State Simulator (7 states, max 20 processes)
+Choice: 1
+PID: 1
+OK: process 1 created in state NEW.
+Choice: 2
+PID: 1
+Admit as (A)ctive ready or (S)uspended ready? [A/S]: A
+OK: process 1  NEW -> READY_ACTIVE.
+Choice: 6
+PID: 1
+OK: process 1  READY_ACTIVE -> READY_SUSPENDED.
+Choice: 9
+--- Process table (1 of 20 used) ---
+  PID  STATE
+    1  READY_SUSPENDED
+CPU: idle
+Choice: 3
+PID: 1
+Rejected: cannot dispatch a process in READY_SUSPENDED. Activate it first so it returns to READY_ACTIVE.
+Choice: 9
+--- Process table (1 of 20 used) ---
+  PID  STATE
+    1  READY_SUSPENDED
+CPU: idle
+Choice: 7
+PID: 1
+OK: process 1  READY_SUSPENDED -> READY_ACTIVE.
+Choice: 3
+PID: 1
+OK: process 1  READY_ACTIVE -> RUNNING.
+Choice: 9
+--- Process table (1 of 20 used) ---
+  PID  STATE
+    1  RUNNING
+CPU: process 1 is RUNNING
+Choice: 10
+--- Transition history (4 accepted, 1 rejected) ---
+  1. process 1: NEW -> READY_ACTIVE  (admit)
+  2. process 1: READY_ACTIVE -> READY_SUSPENDED  (suspend)
+  3. process 1: READY_SUSPENDED -> READY_ACTIVE  (activate)
+  4. process 1: READY_ACTIVE -> RUNNING  (dispatch)
+Choice: 0
+Goodbye.

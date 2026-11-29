@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+  <display-name>Campus Starter</display-name>
+
+  <!-- Who may open what. Public: index, login, register, assets, /api/auth/*, announcements page. -->
+
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Headmaster area</web-resource-name>
+      <url-pattern>/headmaster/*</url-pattern>
+      <url-pattern>/api/admin/*</url-pattern>
+      <url-pattern>/api/registrations</url-pattern>
+    </web-resource-collection>
+    <auth-constraint><role-name>HEADMASTER</role-name></auth-constraint>
+  </security-constraint>
+
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Teacher area</web-resource-name>
+      <url-pattern>/teacher/*</url-pattern>
+      <url-pattern>/api/teacher/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint><role-name>TEACHER</role-name></auth-constraint>
+  </security-constraint>
+
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Student area</web-resource-name>
+      <url-pattern>/student/*</url-pattern>
+      <url-pattern>/api/student/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint><role-name>STUDENT</role-name></auth-constraint>
+  </security-constraint>
+
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Student lists (staff only)</web-resource-name>
+      <url-pattern>/api/students</url-pattern>
+      <url-pattern>/api/students/*</url-pattern>
+      <url-pattern>/pages/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint>
+      <role-name>HEADMASTER</role-name>
+      <role-name>TEACHER</role-name>
+    </auth-constraint>
+  </security-constraint>
+
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Any signed-in person</web-resource-name>
+      <url-pattern>/api/me</url-pattern>
+      <url-pattern>/api/me/*</url-pattern>
+      <url-pattern>/api/courses</url-pattern>
+      <url-pattern>/api/courses/*</url-pattern>
+      <url-pattern>/api/announcements</url-pattern>
+    </web-resource-collection>
+    <auth-constraint>
+      <role-name>HEADMASTER</role-name>
+      <role-name>TEACHER</role-name>
+      <role-name>STUDENT</role-name>
+    </auth-constraint>
+  </security-constraint>
+
+  <security-role><role-name>HEADMASTER</role-name></security-role>
+  <security-role><role-name>TEACHER</role-name></security-role>
+  <security-role><role-name>STUDENT</role-name></security-role>
+
+  <session-config>
+    <session-timeout>30</session-timeout>
+    <cookie-config><http-only>true</http-only></cookie-config>
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
+
+  <error-page>
+    <error-code>403</error-code>
+    <location>/access-denied.html</location>
+  </error-page>
+</web-app>

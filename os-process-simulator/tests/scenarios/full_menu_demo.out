@@ -1,0 +1,71 @@
+Process State Simulator (7 states, max 20 processes)
+
+=== Process State Simulator ===
+CPU: idle
+ 1. Create process
+ 2. Admit process
+ 3. Dispatch process
+ 4. Request I/O
+ 5. Complete I/O event
+ 6. Suspend process
+ 7. Activate process
+ 8. Terminate process
+ 9. List processes
+10. Show transition history
+ 0. Exit
+Choice: 1
+PID: 5
+OK: process 5 created in state NEW.
+
+=== Process State Simulator ===
+CPU: idle
+ 1. Create process
+ 2. Admit process
+ 3. Dispatch process
+ 4. Request I/O
+ 5. Complete I/O event
+ 6. Suspend process
+ 7. Activate process
+ 8. Terminate process
+ 9. List processes
+10. Show transition history
+ 0. Exit
+Choice: 2
+PID: 5
+Admit as (A)ctive ready or (S)uspended ready? [A/S]: S
+OK: process 5  NEW -> READY_SUSPENDED.
+
+=== Process State Simulator ===
+CPU: idle
+ 1. Create process
+ 2. Admit process
+ 3. Dispatch process
+ 4. Request I/O
+ 5. Complete I/O event
+ 6. Suspend process
+ 7. Activate process
+ 8. Terminate process
+ 9. List processes
+10. Show transition history
+ 0. Exit
+Choice: 9
+--- Process table (1 of 20 used) ---
+  PID  STATE
+    5  READY_SUSPENDED
+CPU: idle
+
+=== Process State Simulator ===
+CPU: idle
+ 1. Create process
+ 2. Admit process
+ 3. Dispatch process
+ 4. Request I/O
+ 5. Complete I/O event
+ 6. Suspend process
+ 7. Activate process
+ 8. Terminate process
+ 9. List processes
+10. Show transition history
+ 0. Exit
+Choice: 0
+Goodbye.

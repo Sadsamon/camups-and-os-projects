@@ -1,0 +1,60 @@
+# Copy this file to  .github/workflows/ci.yml  in your repository.
+# Job 1 compiles, runs the unit tests and builds the WAR.
+# Job 2 starts a real Open Liberty server and runs the 99-check end-to-end test (checks/smoke_test.py).
+name: Campus Starter CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Pure Java checks (no server)
+        run: bash checks/run-pure-java.sh
+      - name: Compile, JUnit tests, build WAR
+        run: mvn -B -ntp verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campus-starter-war
+          path: target/campus-starter.war
+
+  end-to-end:
+    runs-on: ubuntu-latest
+    needs: build-and-unit-tests
+    env:
+      CAMPUS_ADMIN_PASSWORD: CiHeadmaster2026
+      CAMPUS_DEMO_PASSWORD: CiDemoPass2026
+      CAMPUS_DATA_DIR: ${{ github.workspace }}/ci-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Start Open Liberty
+        run: mvn -B -ntp -DskipTests package liberty:create liberty:install-feature liberty:deploy liberty:start -DserverStartTimeout=240
+      - name: Wait for the application
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:9080/campus/index.html >/dev/null && exit 0
+            sleep 3
+          done
+          echo "Application did not start"; exit 1
+      - name: End-to-end test
+        run: python3 checks/smoke_test.py
+      - name: Show server log if something failed
+        if: failure()
+        run: tail -n 120 target/liberty/wlp/usr/servers/defaultServer/logs/messages.log
+      - name: Stop server
+        if: always()
+        run: mvn -B -ntp liberty:stop

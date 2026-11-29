@@ -1,0 +1,29 @@
+Process State Simulator (7 states, max 20 processes)
+Choice: 1
+PID: 1
+OK: process 1 created in state NEW.
+Choice: 1
+PID: 2
+OK: process 2 created in state NEW.
+Choice: 2
+PID: 1
+Admit as (A)ctive ready or (S)uspended ready? [A/S]: A
+OK: process 1  NEW -> READY_ACTIVE.
+Choice: 2
+PID: 2
+Admit as (A)ctive ready or (S)uspended ready? [A/S]: A
+OK: process 2  NEW -> READY_ACTIVE.
+Choice: 3
+PID: 1
+OK: process 1  READY_ACTIVE -> RUNNING.
+Choice: 3
+PID: 2
+Rejected: the CPU is busy, process 1 is RUNNING.
+Choice: 9
+--- Process table (2 of 20 used) ---
+  PID  STATE
+    1  RUNNING
+    2  READY_ACTIVE
+CPU: process 1 is RUNNING
+Choice: 0
+Goodbye.

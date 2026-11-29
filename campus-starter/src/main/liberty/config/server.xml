@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Campus Starter - LOCAL LEARNING SERVER">
+  <featureManager><feature>webProfile-11.0</feature></featureManager>
+
+  <httpEndpoint id="defaultHttpEndpoint" host="localhost" httpPort="9080" httpsPort="9443"/>
+
+  <!-- The session cookie is not sent along with requests that start on other websites. -->
+  <httpSession cookieSameSite="Lax"/>
+
+  <!-- Where the H2 database file is kept. Set the environment variable CAMPUS_DATA_DIR to move it. -->
+  <variable name="campus.data.dir" defaultValue="${server.output.dir}/data"/>
+
+  <library id="H2Lib"><fileset dir="${server.config.dir}/lib" includes="h2-*.jar"/></library>
+  <dataSource id="CampusDS" jndiName="jdbc/CampusDS">
+    <jdbcDriver libraryRef="H2Lib"/>
+    <properties URL="jdbc:h2:file:${campus.data.dir}/campus;MODE=LEGACY" user="sa" password=""/>
+  </dataSource>
+
+  <!-- No users are listed here. Accounts live in the database (table USERS);
+       see CampusIdentityStore and CampusAuthMechanism. -->
+  <webApplication id="campus-starter" location="campus-starter.war" contextRoot="/campus"/>
+</server>

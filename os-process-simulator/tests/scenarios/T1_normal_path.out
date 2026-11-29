@@ -1,0 +1,31 @@
+Process State Simulator (7 states, max 20 processes)
+Choice: 1
+PID: 1
+OK: process 1 created in state NEW.
+Choice: 2
+PID: 1
+Admit as (A)ctive ready or (S)uspended ready? [A/S]: A
+OK: process 1  NEW -> READY_ACTIVE.
+Choice: 3
+PID: 1
+OK: process 1  READY_ACTIVE -> RUNNING.
+Choice: 9
+--- Process table (1 of 20 used) ---
+  PID  STATE
+    1  RUNNING
+CPU: process 1 is RUNNING
+Choice: 8
+PID: 1
+OK: process 1  RUNNING -> TERMINATED.
+Choice: 9
+--- Process table (1 of 20 used) ---
+  PID  STATE
+    1  TERMINATED
+CPU: idle
+Choice: 10
+--- Transition history (3 accepted, 0 rejected) ---
+  1. process 1: NEW -> READY_ACTIVE  (admit)
+  2. process 1: READY_ACTIVE -> RUNNING  (dispatch)
+  3. process 1: RUNNING -> TERMINATED  (terminate)
+Choice: 0
+Goodbye.

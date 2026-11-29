@@ -1,0 +1,31 @@
+# Copy this file to  .github/workflows/os-ci.yml  in your repository.
+# It builds the program, runs every test, and prints the six test transcripts
+# so you can read them in the Actions run log (works fine on a phone).
+name: OS project - build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiler version
+        run: gcc --version | head -1
+
+      - name: Build
+        run: make
+
+      - name: Unit tests and the six tests from the brief
+        run: make test
+
+      - name: Show the transcripts of tests T1 to T6
+        run: |
+          for f in tests/scenarios/T*.out; do
+            echo "=================== $f"
+            cat "$f"
+          done

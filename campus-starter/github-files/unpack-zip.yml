@@ -1,0 +1,41 @@
+# Copy this file to  .github/workflows/unpack-zip.yml  in your repository.
+# Phone-friendly way to put a whole project on GitHub:
+#   1. Upload the zip file to the repository (Add file > Upload files).
+#   2. Actions tab > "Unpack a zip file" > Run workflow > type the zip file name.
+# The workflow unzips it into the repository, deletes the zip and commits the result.
+name: Unpack a zip file
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_name:
+        description: "Name of the zip file in the repository root, for example campus-starter.zip"
+        required: true
+        default: "campus-starter.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack, then commit
+        env:
+          ZIP_NAME: ${{ inputs.zip_name }}
+        run: |
+          set -euo pipefail
+          test -f "$ZIP_NAME" || { echo "File $ZIP_NAME not found in the repository root"; exit 1; }
+          rm -rf _unzipped && mkdir _unzipped
+          unzip -q "$ZIP_NAME" -d _unzipped
+          shopt -s dotglob
+          # The zip contains one top folder; move its content to the repository root.
+          cp -a _unzipped/*/. .
+          rm -rf _unzipped "$ZIP_NAME"
+          chmod +x run.sh 2>/dev/null || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack $ZIP_NAME"
+          git push

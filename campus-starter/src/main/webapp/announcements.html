@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Live announcements - Campus</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/campus.css">
+</head>
+<body class="plain">
+  <div class="card">
+    <h1>Live announcements</h1>
+    <p class="muted">A WebSocket demo. Keep this page open; when the headmaster publishes a school-wide announcement its title appears here. Nothing is stored, and no personal data is sent.</p>
+    <p id="state" class="badge info">Connecting&hellip;</p>
+    <ul id="events" class="feed"></ul>
+    <p><a href="index.html">&larr; Back to start</a></p>
+  </div>
+  <script src="assets/js/announcements.js"></script>
+</body>
+</html>

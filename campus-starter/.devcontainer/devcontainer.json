@@ -1,0 +1,12 @@
+{
+  "name": "Campus Starter (Jakarta EE, Open Liberty)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installMaven": "true" },
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "forwardPorts": [9080],
+  "portsAttributes": {
+    "9080": { "label": "Campus app", "onAutoForward": "notify" }
+  }
+}

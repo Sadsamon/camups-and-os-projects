@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sign in - Campus</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/campus.css">
+</head>
+<body class="auth">
+  <main>
+    <div class="brand"><span class="logo">C</span> Campus</div>
+    <form class="card" id="login" novalidate>
+      <h1>Sign in</h1>
+      <p class="sub">Welcome back.</p>
+      <div class="form-error" id="problem" role="alert" hidden></div>
+      <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+      <div class="field"><label for="password">Password</label>
+        <div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn ghost small" type="button" id="toggle">Show</button></div></div>
+      <button class="btn block" type="submit" id="go">Sign in</button>
+      <p class="foot">Student accounts are created by the headmaster.<br>Teacher? <a href="register.html">Sign up here</a>.</p>
+    </form>
+    <p class="foot"><a href="index.html">&larr; Back to start</a></p>
+  </main>
+  <script type="module" src="assets/js/login.js"></script>
+</body>
+</html>

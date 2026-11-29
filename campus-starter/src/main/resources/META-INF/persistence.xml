@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2">
+  <persistence-unit name="campusPU" transaction-type="JTA">
+    <jta-data-source>jdbc/CampusDS</jta-data-source>
+    <class>edu.example.campus.model.AppUser</class>
+    <class>edu.example.campus.model.Teacher</class>
+    <class>edu.example.campus.model.Student</class>
+    <class>edu.example.campus.model.Course</class>
+    <class>edu.example.campus.model.Registration</class>
+    <class>edu.example.campus.model.Announcement</class>
+    <exclude-unlisted-classes>true</exclude-unlisted-classes>
+    <properties>
+      <!-- Creates the tables that are missing and keeps existing data between restarts.
+           The H2 database file lives in the "data" folder; delete that folder to start fresh. -->
+      <property name="jakarta.persistence.schema-generation.database.action" value="create"/>
+    </properties>
+  </persistence-unit>
+</persistence>
