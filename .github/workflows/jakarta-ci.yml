@@ -1,0 +1,59 @@
+name: Jakarta project - build and test
+
+on:
+  push:
+    paths:
+      - 'campus-starter/**'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: campus-starter
+
+jobs:
+  build-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: campus-starter/pom.xml
+      - name: Pure Java checks (no server)
+        run: bash checks/run-pure-java.sh
+      - name: Compile, JUnit tests, build the WAR
+        run: mvn -B -ntp verify
+
+  end-to-end:
+    runs-on: ubuntu-latest
+    needs: build-and-unit-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: campus-starter/pom.xml
+      - name: Passwords for the test server
+        run: |
+          printf 'CAMPUS_ADMIN_PASSWORD=CiHeadmaster2026\nCAMPUS_DEMO_PASSWORD=CiDemoPass2026\nCAMPUS_DATA_DIR=%s/ci-data\n' "$GITHUB_WORKSPACE" > src/main/liberty/config/server.env
+      - name: Start Open Liberty
+        run: mvn -B -ntp -DskipTests package liberty:create liberty:install-feature liberty:deploy liberty:start -DserverStartTimeout=240
+      - name: Wait for the application
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:9080/campus/index.html >/dev/null && exit 0
+            sleep 3
+          done
+          echo "Application did not start"; exit 1
+      - name: End-to-end test (99 checks)
+        run: CAMPUS_ADMIN_PASSWORD=CiHeadmaster2026 CAMPUS_DEMO_PASSWORD=CiDemoPass2026 python3 checks/smoke_test.py
+      - name: Show the server log if something failed
+        if: failure()
+        run: tail -n 120 target/liberty/wlp/usr/servers/defaultServer/logs/messages.log
+      - name: Stop the server
+        if: always()
+        run: mvn -B -ntp liberty:stop
