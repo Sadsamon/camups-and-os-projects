@@ -6,6 +6,8 @@
 
   <!-- The session cookie is not sent along with requests that start on other websites. -->
   <httpSession cookieSameSite="Lax"/>
+    <ltpa keysPassword="campus-local-keys-2026"/>
+  <keyStore id="defaultKeyStore" password="campus-local-keys-2026"/>
 
   <!-- Where the H2 database file is kept. Set the environment variable CAMPUS_DATA_DIR to move it. -->
   <variable name="campus.data.dir" defaultValue="${server.output.dir}/data"/>
