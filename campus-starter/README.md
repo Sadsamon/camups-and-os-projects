@@ -1,101 +1,207 @@
-# Campus Starter: school management with roles (Jakarta EE 11, Open Liberty, H2 SQL)
+# Campus: a school management web application
 
-A small web application for a school with three kinds of people.
+Campus is a web application for a small school. It has three kinds of users, each with their own pages and permissions: the headmaster, teachers and students. I built it as my Jakarta EE course project, starting from a supplied starter and extending it with accounts, roles, an approval process for teachers, marks and announcements.
 
-| Role | How the account is made | What the person can do |
+**Technology:** Java 21, Jakarta EE 11 (JAX-RS, CDI, JPA, Servlet, JSP, Jakarta Security), Open Liberty, an H2 SQL database, and plain HTML, CSS and JavaScript for the pages. There is no front-end framework and no build step for the pages.
+
+---
+
+## 1. What it does
+
+| Role | How the account is created | What this person can do |
 |---|---|---|
-| **Headmaster** (admin) | One account exists from the first start | Creates, edits and deletes students (with their login); approves or rejects teacher sign-ups; disables, re-enables, resets and deletes teachers; creates, edits and deletes classes and chooses each class's teacher; enrolls and removes students; publishes and deletes school announcements |
-| **Teacher** | Signs up on the website, then waits for the headmaster to approve | Sees only the classes assigned to them, the roster of each, gives marks (0 to 100), posts announcements for their own classes |
-| **Student** | Created by the headmaster. Students cannot sign up themselves | Sees own profile, classes, teachers, marks and announcements. Changes own password |
+| **Headmaster** (administrator) | One account exists from the first start | Adds, edits and deletes students (with their login), approves or rejects teacher sign-ups, disables, enables, resets and deletes teachers, creates and manages classes and chooses each class's teacher, enrolls students, publishes and deletes school announcements |
+| **Teacher** | Signs up on the website, then waits for the headmaster to approve the account | Sees only the classes assigned to them, the student list of each class, gives marks from 0 to 100, posts announcements for their own classes |
+| **Student** | Created by the headmaster. Students cannot sign up themselves | Sees their own profile, classes, teachers, marks and announcements, and can change their own password |
 
-Everybody can change their own password. Nobody can see or change another role's area; this is enforced on the server, not only by hiding buttons.
+Everyone can sign in, sign out and change their own password. A teacher who has signed up but is not yet approved is told that approval is pending when they try to sign in.
 
-## Run it (GitHub Codespaces, works from a phone)
+The permissions are enforced on the server, not only by hiding buttons. For example, a teacher cannot read the class list or give marks in another teacher's class, even by typing the address by hand.
 
-1. Put the project in a GitHub repository (see "Put it on GitHub" below).
-2. On the repository page tap **Code**, then **Codespaces**, then **Create codespace on main**. Wait until the editor opens (the first time takes a few minutes).
-3. In the terminal at the bottom type:  `bash run.sh`
-4. The terminal prints the headmaster password and the demo password. Write them down.
-5. Wait for the line `CWWKZ0001I: Application campus-starter started`. Open the **PORTS** tab and tap the globe icon next to port **9080**. The sign-in page opens.
+## 2. How it is set up
 
-Sign in as `headmaster` with the printed password. Demo accounts: teacher `lee` (approved), teacher `pat` (a pending sign-up for you to approve), students `ana`, `ben`, `mei`, `zoe`, `lan`, `omar`, all with the printed demo password.
-
-Run it on your own computer: install JDK 21 and Maven, then `bash run.sh`. Open http://localhost:9080/campus/
-
-Start from scratch (new database, new passwords): `bash run.sh --reset`.
-
-## Put it on GitHub from a phone
-
-1. Create an empty repository on github.com.
-2. **Add file > Upload files**: upload `campus-starter.zip` (a single file).
-3. **Add file > Create new file**. Name it `.github/workflows/unpack-zip.yml` (typing the slashes creates the folders). Paste the content of `github-files/unpack-zip.yml` from the zip (open it in your file app), then **Commit changes**.
-4. **Actions** tab > **Unpack a zip file** > **Run workflow** > type `campus-starter.zip` > **Run workflow**. After a minute the project files appear in the repository.
-5. Optional automatic testing: create `.github/workflows/ci.yml` the same way, with the content of `github-files/jakarta-ci.yml`.
-
-GitHub Pages cannot run this application (Pages only serves static files; this app needs a Java server and a database). Use Codespaces to operate it, and Actions to build and test it.
-
-## How it works
+### Layers
 
 ```
-Browser (HTML, CSS, JavaScript, no framework)
+Browser (HTML, CSS, JavaScript)
    |  JSON over HTTP, session cookie
-REST resources (JAX-RS)  +  servlet filter  +  JSP list page
-   |  role checks: web.xml, @RolesAllowed, ownership checks in services
-Services (CDI, transactions, input rules)
+Filter + web.xml role rules + sign-in mechanism
+   |
+REST resources (JAX-RS)   and   one Servlet + JSP page
+   |  @RolesAllowed and ownership checks
+Services (CDI beans with transactions and input rules)
    |  JPA
-Repositories  ->  H2 SQL database (file in the data/ folder)
+Repositories  ->  H2 SQL database (a file in the data/ folder)
 ```
 
-Sign-in: `POST /api/auth/login` checks the password against the `users` table (PBKDF2-SHA256, random salt, 210,000 rounds) and starts a session. The role becomes the container security role. Details are in `docs/architecture.md`.
+### Database tables
 
-| Part | Where |
+| Table | Main columns |
 |---|---|
-| Sign-in mechanism and identity store | `security/CampusAuthMechanism.java`, `CampusIdentityStore.java` |
-| Password hashing | `security/PasswordHasher.java` |
-| Login, logout, teacher sign-up | `rest/AuthResource.java` |
-| Headmaster API | `rest/Admin*Resource.java` (`/api/admin/...`) |
-| Teacher API | `rest/TeacherResource.java` (`/api/teacher/...`) |
-| Student API | `rest/StudentSelfResource.java` (`/api/student/...`) |
-| Business rules | `service/` and `rules/InputRules.java` |
-| Database tables | `model/` (entities) |
-| First-start data (headmaster, demo school) | `startup/SeedService.java` |
-| Pages | `src/main/webapp/` (`login.html`, `headmaster/`, `teacher/`, `student/`, `assets/`) |
-| Server-rendered student list (Servlet, JSP) | `web/StudentPageServlet.java`, `WEB-INF/views/students.jsp` |
+| `users` | username (unique), password hash, role, status (ACTIVE, PENDING, REJECTED, DISABLED), full name |
+| `teachers` | name, email (unique), department, link to `users` |
+| `students` | name, email (unique), major, link to `users` |
+| `courses` | code (unique), title, optional teacher |
+| `registrations` | student, course, semester, mark (0 to 100) |
+| `announcements` | title, message, optional course (empty means the whole school), author, date |
 
-## Settings (environment variables)
+The account (`users`) is kept separate from the person (`students`, `teachers`). The `status` column is what makes the teacher approval process possible: a new teacher is saved as PENDING and only ACTIVE accounts can sign in.
+
+### Where things are
+
+| Location | Purpose |
+|---|---|
+| `src/main/java/.../model` | JPA entities and the two enums (`Role`, `AccountStatus`) |
+| `.../repository` | Database queries |
+| `.../service` | Business rules, transactions, ownership checks |
+| `.../rest` | REST resources (`Auth`, `Me`, `Admin*`, `Teacher`, `StudentSelf`), error handling, CSRF filter |
+| `.../security` | Password hashing, identity store, sign-in mechanism, rate limiter |
+| `.../startup` | First-start data: the headmaster account and a demo school |
+| `.../web` | Security filter and the servlet behind the server-rendered student list |
+| `src/main/webapp` | Pages for each role (`headmaster/`, `teacher/`, `student/`), `assets/` for CSS and JavaScript |
+| `src/main/liberty/config/server.xml` | Open Liberty server configuration |
+| `checks/` | Tests that run without Maven, and the end-to-end test script |
+| `docs/` | Architecture notes and the test matrix |
+| `run.sh` | One command to build and start the application |
+
+### Security measures
+
+* Passwords are never stored, only a salted PBKDF2-SHA256 hash with 210,000 rounds.
+* Access is checked three times: `web.xml` rules, `@RolesAllowed` on each resource class, and ownership checks in the services.
+* A wrong password and an unknown user get the same answer. The message "waiting for approval" is only shown when the password was correct.
+* After 5 wrong attempts within 5 minutes, further sign-in attempts are refused for a while.
+* The session cookie is `HttpOnly` and `SameSite=Lax`, and a new session id is created at sign-in.
+* When the headmaster disables an account, its open session stops working at the next request.
+* Requests that change data must carry the header `X-Requested-With`, which protects against forged requests from other websites.
+* Strict `Content-Security-Policy`, no caching of private pages, and all text from the database is inserted into pages as plain text.
+* No password is written in the source code.
+
+## 3. How to run it
+
+### What you need
+* **GitHub Codespaces** (nothing to install), or
+* your own computer with **JDK 21** and **Maven**.
+
+### Start the application
+
+```bash
+cd campus-starter
+bash run.sh
+```
+
+What happens:
+1. On the first run, `run.sh` creates strong random passwords and saves them in the private file `.campus-secrets.env`. It prints them in a box at the top of the output. Copy them from there.
+2. Maven then downloads what it needs, builds the project and starts Open Liberty. The first start takes several minutes. Later starts take about one to two minutes.
+3. The application is ready when the output contains `Application campus-starter started`.
+4. Leave that terminal open. It is the running server.
+
+### Open it
+* **On my own computer:** go to `http://localhost:9080/campus/`
+* **In Codespaces:** open the **PORTS** tab, find port **9080**, tap the globe icon, then add `/campus/` to the end of the address. If port 9080 is not listed, choose **Add Port** and type `9080`. Open it in the normal browser tab. The small browser inside the editor cannot display it, because the application refuses to be shown inside another page.
+
+### Sign in
+Username `headmaster` with the password printed by `run.sh`. The demo accounts all share the second printed password:
+
+| Account | Role | Note |
+|---|---|---|
+| `headmaster` | Headmaster | The administrator |
+| `lee` | Teacher | Approved, teaches CS101 and CS205 |
+| `pat` | Teacher | A pending sign-up, to practise the approval process |
+| `ana`, `ben`, `mei`, `zoe`, `lan`, `omar` | Students | Demo students |
+
+### Stop it
+Press **Ctrl+C** in the terminal that is running the server. In Codespaces, also stop the codespace when I am finished so that I do not use up the free hours.
+
+### Choose my own passwords
+Do this before the first start, or after deleting the `data` folder. Passwords are only read when the accounts are created.
+
+```bash
+cd campus-starter
+printf 'CAMPUS_ADMIN_PASSWORD=school123\nCAMPUS_DEMO_PASSWORD=school123\n' > .campus-secrets.env
+bash run.sh
+```
+
+A password needs at least 8 characters with a letter and a digit. After the first start, the headmaster can change their password under the **My password** tab, and can reset any teacher's or student's password from the lists.
+
+### Useful commands
+
+| Command | What it does |
+|---|---|
+| `bash run.sh` | Build and start the application |
+| `bash run.sh --reset` | Delete the database and the saved passwords, then start with new random passwords. **All data is lost** |
+| `mvn -DskipTests package` | Build the WAR file only |
+| `mvn test` | Run the JUnit tests |
+| `bash checks/run-pure-java.sh` | 40 checks of the input rules and password hashing, no server needed |
+| `pgrep -a java` | Show running Java programs (to check that a server is really stopped) |
+| `pkill -f ws-server.jar` | Stop a server that was left running |
+| `tail -n 50 target/liberty/wlp/usr/servers/defaultServer/logs/messages.log` | Show the end of the server log |
+
+### Settings (environment variables)
 
 | Variable | Meaning |
 |---|---|
-| `CAMPUS_ADMIN_PASSWORD` | Headmaster password for the first start. If missing or weak, a random one is printed once in the server log. |
-| `CAMPUS_DEMO_PASSWORD` | Password of the demo teachers and students. Same rule. |
-| `CAMPUS_SEED_DEMO` | `false` = start with only the headmaster account. |
-| `CAMPUS_DATA_DIR` | Folder of the H2 database file. `run.sh` uses `data/`. |
+| `CAMPUS_ADMIN_PASSWORD` | Headmaster password for the first start. If it is missing or too weak, a random one is printed once in the server log |
+| `CAMPUS_DEMO_PASSWORD` | Password of the demo teachers and students. Same rule |
+| `CAMPUS_SEED_DEMO` | `false` starts with only the headmaster account and no demo school |
+| `CAMPUS_DATA_DIR` | Folder of the database file. `run.sh` uses `data/` |
+| `CAMPUS_KEYS_PASSWORD` | Optional. Password for the server's own signing key file (see Advice) |
 
-`run.sh` creates the passwords for you and keeps them in `.campus-secrets.env`, which git ignores. Passwords are never stored in the source code. The headmaster password is only read when the headmaster account does not exist yet; to change it later, use **My password** in the app.
+## 4. Testing
 
-## Tests
+| Test | What it covers | How to run |
+|---|---|---|
+| Pure Java checks | 40 checks of the input rules and password hashing | `bash checks/run-pure-java.sh` |
+| JUnit tests | The same rules, as unit tests | `mvn test` |
+| End-to-end test | 99 checks against a running server: sign-in, teacher approval, role separation, marks, create, update and delete, sessions, sign-in limit | see below |
 
-| Command | What it checks |
-|---|---|
-| `bash checks/run-pure-java.sh` | 40 checks of input rules and password hashing, JDK only |
-| `mvn test` | the same rules as JUnit tests |
-| `python3 checks/smoke_test.py` | 99 end-to-end checks against a running server: sign-in, approval, role separation, grades, CRUD, sessions, throttling |
+To run the end-to-end test, start the application on a fresh database in one terminal (`bash run.sh --reset`), then in a second terminal:
 
-Run the end-to-end test on a fresh database: `bash run.sh --reset`, then in a second terminal  
-`CAMPUS_ADMIN_PASSWORD=... CAMPUS_DEMO_PASSWORD=... python3 checks/smoke_test.py`  
-(use the values from `.campus-secrets.env`).
+```bash
+cd campus-starter
+set -a; . ./.campus-secrets.env; set +a
+python3 checks/smoke_test.py
+```
 
-## Security notes and limits
+The last line should be `99 checks passed, 0 failed`. The test creates and deletes its own data and expects the untouched demo school, so use a fresh database each time.
 
-Done: password hashing, role checks on server and per object (a teacher cannot touch another teacher's class), no account listing on failed sign-in, sign-in attempt limit (5 wrong passwords in 5 minutes), session cookie `HttpOnly` and `SameSite=Lax`, new session id after sign-in, disabled accounts lose open sessions at the next request, forged cross-site requests refused (`X-Requested-With` header), strict Content-Security-Policy, `no-store` caching for private pages, text from the database is always inserted as text.
+On GitHub, the workflow **Jakarta project - build and test** runs the unit tests and the end-to-end test automatically after every change.
 
-Not done (this is a classroom project): HTTPS (Codespaces provides it for the forwarded address; on your own computer use localhost only), email verification, password reset by email, audit log, backups, multi-server operation (the attempt limit and the H2 file are per server). Do not expose the application on the public internet as it is.
+## 5. REST interface in short
 
-## Troubleshooting
+| Area | Addresses | Who |
+|---|---|---|
+| Sign in, out, teacher sign-up | `POST /api/auth/login`, `/logout`, `/register-teacher` | everyone |
+| Own account | `GET /api/me`, `POST /api/me/password` | signed in |
+| Students | `/api/admin/students` (list, add, edit, delete, reset password, enable or disable) | headmaster |
+| Teachers | `/api/admin/teachers` (list, add, approve, reject, disable, reset password, delete) | headmaster |
+| Classes, enrollments | `/api/admin/courses`, `/api/admin/registrations` | headmaster |
+| Announcements | `POST` and `DELETE /api/admin/announcements`, `GET /api/announcements` | headmaster writes, all read |
+| Teaching | `/api/teacher/courses`, `.../roster`, `PUT .../registrations/{id}/grade`, class announcements | teacher |
+| Student view | `/api/student/profile`, `/courses`, `/announcements` | student |
 
-* Page does not open in Codespaces: check the PORTS tab shows 9080; wait for the "Application ... started" log line.
-* "Table not found" or database errors after an update: `bash run.sh --reset`.
-* You lost the headmaster password: `bash run.sh --reset` (this deletes all data).
-* Send me: the last 20 lines of the terminal, or the full red error message.
+Errors use clear status codes: 401 not signed in, 403 wrong role or not your class, 400 invalid input, 409 duplicate or blocked by existing data, 429 too many sign-in attempts.
 
-Fictional data only (`demo.invalid` e-mail addresses). Do not put real student information into a learning server.
+## 6. What I learned
+
+* **Layering.** Keeping resources, services and repositories separate made every rule easy to find and to test. Business rules live in the services, never in the pages.
+* **JPA relationships.** One-to-one links between accounts and people, many-to-one links between classes and teachers, and why a delete can be blocked by existing records.
+* **Authentication and authorization are different things.** Signing in proves who I am. Permissions decide what I may do. I learned to check both at the door and again inside the business code, so that a teacher can only touch their own classes.
+* **Password safety.** Hashing with a random salt, comparing in constant time, and answering identically for unknown users and wrong passwords.
+* **Web security basics.** Session cookies, `SameSite`, forged cross-site requests, content security policy, and why text from a database must never be inserted into a page as HTML.
+* **Testing at several levels.** Small checks for rules, then an end-to-end test that behaves like real users with separate sessions. The end-to-end test caught problems that reading the code did not.
+* **Reading server logs.** Two real problems came from the logs (see Advice). Both looked like "wrong password" at first.
+* **Automatic builds.** A workflow that builds the project and tests it on a clean machine after every change shows quickly whether the project depends on something only my own machine had.
+
+## 7. Advice and troubleshooting
+
+* **The first start is slow.** Maven downloads the Liberty server and its features once. After that it is much faster.
+* **Sign-in says "Wrong username or password" and I am sure it is right.** Look at the server log. If it contains `LTPA configuration error`, the server has no password for its internal signing key file. `server.xml` already sets one (`keysPassword`), so make sure those two lines (`<ltpa .../>` and `<keyStore .../>`) are present. Without them even a correct password fails at the last step.
+* **Too many attempts.** After 5 wrong passwords for one username, wait 5 minutes, or restart the server.
+* **Two servers fighting over the port.** Starting the application twice makes the second one fail, or stops the first. Check with `pgrep -a java`, stop the old one with `pkill -f ws-server.jar`, wait a few seconds, then start again.
+* **Data is kept between restarts** in the `data/` folder. `bash run.sh --reset` is the only command that deletes it. Do not use `--reset` when I want to keep my data.
+* **Harmless messages.** A warning about a certificate when Maven checks a remote repository, and a warning about `MBean Server`, appear on every start and do not affect the application.
+* **Use fictional data only.** The demo accounts use made-up addresses ending in `.invalid`. A classroom server like this has no backups, no email and no HTTPS of its own, so it should not hold real student information and should not be exposed to the public internet.
+
+## 8. Limits and ideas for the future
+
+Limits: no email notices, no password reset by email, no audit log, no backups, and the sign-in limit and the database file belong to a single server. Ideas for later: email notices for approvals, attendance, a timetable, a parent role, and a different database such as PostgreSQL.
